@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { getMDXComponents } from "@/components/docs/mdx";
-import { assets } from "@/lib/assets";
 import { source } from "@/lib/source";
 
 export default async function Page({ params }: { params: Promise<{ slug?: string[] }> }) {
@@ -46,14 +45,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
       title,
       description: page.data.description,
       url,
-      images: [assets.ogImage],
       type: "article",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: page.data.description,
-      images: [assets.ogImage],
     },
   };
 }

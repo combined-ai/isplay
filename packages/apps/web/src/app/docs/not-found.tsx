@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
-import { assets } from "@/lib/assets";
 
 const title = "Docs Page Not Found | isplay Docs";
 const description = "The requested isplay documentation page could not be found.";
@@ -16,14 +15,12 @@ export const metadata: Metadata = {
     title,
     description,
     url: "/docs",
-    images: [assets.ogImage],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: [assets.ogImage],
   },
 };
 

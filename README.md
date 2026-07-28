@@ -20,8 +20,6 @@
 </p>
 
 <p align="center">
-  <a href="https://isplay.dev">Website</a>
-  ·
   <a href="https://isplay.dev/docs">Docs</a>
   ·
   <a href="https://github.com/combined-ai/isplay">GitHub</a>
