@@ -4,28 +4,28 @@
 
 @font-face {
   font-family: "Aspekta 350";
-  src: url("/mirror/cdn.prod.website-files.com/691621fbb0674afe0d3eb98c/6916279641f0b90ef172449e_Aspekta-350.woff2") format("woff2");
+  src: url("/fonts/aspekta-350.woff2") format("woff2");
   font-weight: 350;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Aspekta 400";
-  src: url("/mirror/cdn.prod.website-files.com/691621fbb0674afe0d3eb98c/6916279652a28722ba64d8e5_Aspekta-400.woff2") format("woff2");
+  src: url("/fonts/aspekta-400.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Aspekta 700";
-  src: url("/mirror/cdn.prod.website-files.com/691621fbb0674afe0d3eb98c/6916279688ad9c99e3d940c1_Aspekta-700.woff2") format("woff2");
+  src: url("/fonts/aspekta-700.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Pp Supply Mono Center";
-  src: url("/mirror/cdn.prod.website-files.com/691621fbb0674afe0d3eb98c/693fe9e9160f12e643ff5189_PPSupplyMono-Regular.woff2") format("woff2");
+  src: url("/fonts/supply-mono-regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }

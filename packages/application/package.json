@@ -24,7 +24,7 @@
   "bugs": {
     "url": "https://github.com/combined-ai/isplay/issues"
   },
-  "homepage": "https://isplay.dev",
+  "homepage": "https://isplay.dev/docs",
   "publishConfig": {
     "access": "public"
   },

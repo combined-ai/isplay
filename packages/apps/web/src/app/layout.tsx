@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "isplay Docs",
   description: "Documentation for isplay replay and analysis infrastructure.",
-  metadataBase: new URL("https://isplay.dev"),
+  metadataBase: new URL("https://isplay.dev/docs"),
   alternates: {
     canonical: "/docs",
   },

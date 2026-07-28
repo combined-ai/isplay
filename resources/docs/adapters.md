@@ -2,7 +2,7 @@
 
 isplay adapters publish capability manifests so runtime limits are explicit. A primitive can be `native_full`, `managed_replay`, `observability_only`, or `unsupported`, and the interception mode explains whether the runtime can replace outputs before execution or only observe them.
 
-Use the website docs under `packages/apps/web/content/docs/integrations/` as the complete reference. This file is a compact repo-local summary.
+Use the documentation under `packages/apps/web/content/docs/integrations/` as the complete reference. This file is a compact repo-local summary.
 
 ## Capability Vocabulary
 
