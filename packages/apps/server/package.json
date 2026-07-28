@@ -11,12 +11,12 @@
     }
   },
   "dependencies": {
+    "@hono/node-server": "^2.0.12",
+    "@hono/zod-openapi": "^1.1.5",
     "@isplay/application": "0.3.2",
     "@isplay/core": "0.3.2",
     "@isplay/postgres": "0.3.2",
-    "@hono/node-server": "^1.19.6",
-    "@hono/zod-openapi": "^1.1.5",
-    "hono": "^4.10.8",
+    "hono": "^4.12.32",
     "zod": "^4.1.13"
   },
   "repository": {

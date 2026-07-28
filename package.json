@@ -40,13 +40,13 @@
     "node": ">=22.22.0"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.6",
+    "@hono/node-server": "^2.0.12",
     "@hono/zod-openapi": "^1.1.5",
     "@hono/zod-validator": "^0.7.6",
     "drizzle-orm": "^0.45.1",
     "fast-json-patch": "^3.1.1",
     "graphile-worker": "^0.16.6",
-    "hono": "^4.10.8",
+    "hono": "^4.12.32",
     "isplay": "^0.3.2",
     "pg": "^8.16.3",
     "zod": "^4.1.13"
@@ -69,6 +69,8 @@
   },
   "packageManager": "npm@10.9.2",
   "overrides": {
-    "postcss": "8.5.15"
+    "@hono/node-server": "$@hono/node-server",
+    "postcss": "8.5.23",
+    "sharp": "0.35.3"
   }
 }
