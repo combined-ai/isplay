@@ -55,9 +55,9 @@
     "@mastra/core": "^1.37.1",
     "@types/node": "24.10.1",
     "mastra": "^1.10.2",
-    "tsx": "4.21.0",
+    "tsx": "4.23.12",
     "typescript": "5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "3.2.7"
   },
   "peerDependencies": {
     "ai": "^6.0.190"
@@ -70,7 +70,9 @@
   "packageManager": "npm@10.9.2",
   "overrides": {
     "@hono/node-server": "$@hono/node-server",
-    "postcss": "8.5.23",
+    "postcss": "8.5.26",
+    "nanoid": "3.3.18",
+    "esbuild": "0.28.1",
     "sharp": "0.35.3"
   }
 }

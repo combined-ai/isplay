@@ -102,6 +102,12 @@ try {
   assert(JSON.stringify(await client.getArtifact((await client.listCheckpoints(run.id))[0].stateArtifactId)).includes("[REDACTED]"), "capture policy should redact secret state");
   step("SDK captures run, model/tool evidence, checkpoints, artifacts, and redaction");
 
+  const baselineInvestigation = await client.getInvestigation(run.id);
+  assert(baselineInvestigation.state === "ready_to_test", `captured run should be ready to test, got ${baselineInvestigation.state}`);
+  assert(baselineInvestigation.events.length === events.length, "investigation bundle should include the baseline timeline");
+  assert(baselineInvestigation.context.items.length > 0, "investigation bundle should include model-visible context");
+  step("single investigation bundle is ready for hypothesis testing");
+
   const branch = await client.createBranch(run.id, {
     baseRunId: run.id,
     checkpointId: captured.checkpointId,
@@ -142,6 +148,12 @@ try {
   assert(replayEvents.some((event) => event.metadata.fixtureSubstitution === true), "replay events should include substituted fixture output");
   assert((await client.getReplayAttempts(resumedReplay.id)).length === 2, "paused then resumed replay should keep append-only attempts");
   step("replay pauses for fixture, resumes, substitutes fixture, and keeps attempt history");
+
+  const replayInvestigation = await client.getInvestigation(run.id, resumedReplay.id);
+  assert(replayInvestigation.state === "ready_to_report", `completed replay should be ready to report, got ${replayInvestigation.state}`);
+  assert(replayInvestigation.replayEvidence?.replay.id === resumedReplay.id, "investigation bundle should include the selected replay");
+  assert((replayInvestigation.replayEvidence?.diffs.length ?? 0) > 0, "investigation bundle should include replay diffs");
+  step("single investigation bundle carries replay evidence into reporting");
 
   const queuedReplay = await client.createReplay({
     baseRunId: run.id,

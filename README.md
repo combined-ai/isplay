@@ -5,58 +5,76 @@
   </picture>
 </p>
 
-<h3 align="center">Replay infrastructure for agent decisions.</h3>
+<h3 align="center">Replay infrastructure for understanding agent decisions.</h3>
 
 <p align="center">
-  Capture what an agent saw, decided, and did so humans and AI analysts can replay the run, test explanations, and understand what happened.
+  Capture what an agent saw and did, change one input, replay the trace, and see which explanation the evidence supports.
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/isplay"><img alt="npm version" src="https://img.shields.io/npm/v/isplay?color=0f766e"></a>
-  <a href="https://www.npmjs.com/package/isplay"><img alt="npm downloads" src="https://img.shields.io/npm/dm/isplay?color=0f766e"></a>
   <a href="https://github.com/combined-ai/isplay/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/combined-ai/isplay/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/combined-ai/isplay"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-isplay-181717?logo=github"></a>
   <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0f766e"></a>
 </p>
 
-<p align="center">
-  <a href="https://isplay.dev/docs">Docs</a>
-  ·
-  <a href="https://github.com/combined-ai/isplay">GitHub</a>
-</p>
+## The Core Workflow
 
-## Why isplay
-
-isplay is replay and analysis infrastructure for understanding agent decisions. It records the context behind each turn: prompts, model calls, tool calls, artifacts, checkpoints, branches, replay outputs, experiments, effects, and validity labels.
-
-That gives humans and analyst agents a shared evidence system for decision forensics: reconstruct the baseline run, test counterfactual hypotheses, compare divergences, rank effects, and separate observed facts from supported, fixture-sensitive, or unsupported explanations.
-
-Use it when logs are not enough and you need a repeatable way to ask why an agent made a decision, what evidence supports that explanation, and what uncertainty remains.
-
-## Quick Start
-
-Most teams should start with the agent skill. It installs the right pieces for the repo, chooses the adapter, captures the next run, and starts the investigation loop.
+1. Capture one agent run with model-visible context and a checkpoint before the decision.
+2. Open one investigation bundle:
 
 ```bash
-npx skills add combined-ai/isplay --skill isplay-analysis
+isplay investigate <runId>
 ```
 
-Restart your agent app, then ask it to run the skill:
+3. Test one to three single-change hypotheses with recorded model replay and fixture-gated tools.
+4. Re-open the bundle with replay evidence:
+
+```bash
+isplay investigate <runId> --replay <replayId>
+```
+
+The bundle returns the run, context inventory, checkpoints, timeline, optional replay evidence, missing evidence, and one explicit workflow state. If capture is incomplete or replay is paused, it tells the analyst to stop instead of inventing a cause.
+
+## Agent-First Start
+
+Install the bundled skill:
+
+```bash
+npx skills add combined-ai/isplay --skill isplay-analysis -a codex
+```
+
+Then ask:
 
 ```text
-Use the isplay-analysis skill to set up isplay for this repo, choose the right adapter, capture my next run, and return an evidence-bounded RCA report.
+Use $isplay-analysis to investigate run <runId> and return an evidence-bounded RCA.
 ```
 
-Manual CLI and SDK setup are covered in the [docs](https://isplay.dev/docs/install).
+The skill limits the first pass to three narrow hypotheses, uses safe replay policies, follows fixture provenance, and carries validity labels into the conclusion.
 
-## Surface Area
+## Local Start
 
-- [`isplay`](./packages/apps/cli): local stack, CLI, replay, jobs, and analysis.
-- [`@isplay/sdk`](./packages/sdk): capture client and API convenience surface.
-- [`@isplay/adapter-*`](./packages/adapters): AI SDK, Mastra, LangGraph, Codex, Claude Code, OpenClaw, and adapter kit packages.
-- [`@isplay/server`](./packages/apps/server), [`@isplay/replay`](./packages/replay), [`@isplay/analysis`](./packages/analysis): API, replay engine, and evidence-bounded analysis.
+```bash
+npx isplay start
+export ISPLAY_API_URL=http://127.0.0.1:7373
+export ISPLAY_PROJECT_ID="$(npx isplay projects create --name 'Agent Lab' | jq -r .id)"
+```
 
-For the full package map, CLI reference, and integration guides, use the [docs](https://isplay.dev/docs).
+Choose one capture adapter in the [installation guide](https://isplay.dev/docs/install), capture a run, then use `isplay investigate`.
+
+## What Ships
+
+- `isplay`: local API, worker, and CLI.
+- `@isplay/sdk` and adapters: capture for custom runtimes, AI SDK, Mastra, LangGraph, Codex, Claude Code, and OpenClaw.
+- `@isplay/replay`: recorded/transform replay with fixture gates.
+- `@isplay/analysis`: diffs, effects, validity labels, and bounded evidence.
+
+The lower-level branch, replay, experiment, fixture, diff, and effect commands remain available for advanced use; the investigation bundle is the default analyst interface.
+
+## Production Safety
+
+The server binds to `127.0.0.1` by default. A non-loopback `ISPLAY_HOST` requires `ISPLAY_API_KEY`; clients send the key automatically. Configure redaction before capture, durable Postgres and artifact storage, backups, retention, and normal service monitoring before team or production use.
+
+See the [docs](https://isplay.dev/docs) for capture adapters, experiments, and operations.
 
 ## License
 

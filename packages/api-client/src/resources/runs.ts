@@ -9,6 +9,7 @@ import type {
   CreateCheckpointInput,
   CreateRunInput,
   EventRecord,
+  InvestigationBundle,
   ModelCall,
   Run,
   ToolExecution,
@@ -88,5 +89,14 @@ export class RunResource extends BaseResource {
 
   async catalog(runId: string): Promise<Catalog> {
     return this.transport.unwrap(await this.transport.client.GET("/v1/runs/{id}/catalog", { params: { path: { id: runId } } }), "GET", "/v1/runs/{id}/catalog");
+  }
+
+  async investigation(runId: string, replayId?: string): Promise<InvestigationBundle> {
+    const query = replayId ? { replayId } : undefined;
+    return this.transport.unwrap(
+      await this.transport.client.GET("/v1/runs/{id}/investigation", { params: { path: { id: runId }, query } }),
+      "GET",
+      "/v1/runs/{id}/investigation"
+    );
   }
 }

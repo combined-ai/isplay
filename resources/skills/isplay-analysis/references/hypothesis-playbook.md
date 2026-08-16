@@ -1,79 +1,48 @@
 # Hypothesis Playbook
 
-## Hypothesis Shape
+Use at most three first-pass hypotheses. Prefer the smallest change nearest the decision.
 
-Use this structure:
+## Required Shape
 
 ```text
-Because <evidence ref> entered context at <point>, the agent chose <behavior>.
-If we <intervention>, then <metric/effect> should <direction>, assuming <fixture/model policy>.
+Observed: <evidence ref> entered the decision path at <point>.
+Test: change only <target> with <intervention>.
+Expected: <metric or trace behavior> changes in <direction>.
+Valid only if: <comparability, trial, and fixture gates>.
 ```
 
-Every hypothesis needs:
+Every hypothesis needs a target ID or path, its captured hash when available, one intervention, one expected effect, and an explicit validity gate.
 
-- A target ref: event, model call, artifact, checkpoint, tool name, or context item.
-- A narrow intervention.
-- An expected effect.
-- A metric or observable.
-- A validity gate.
+## Default Targets
 
-## Good Intervention Targets
+1. `message_patch`: change one instruction or message field.
+2. `tool_args_patch` or `tool_result_substitution`: change one tool input or result.
+3. `state_patch`: change one checkpoint state field.
 
-- `message_patch`: system, developer, user, or assistant message content.
-- `prompt_clause_mask`: one instruction or clause, not the whole prompt.
-- `tool_args_patch`: tool arguments from a proposal or execution.
-- `tool_schema_patch`: tool description, schema, or availability.
-- `retrieval_substitution`: one retrieved chunk or source.
-- `state_patch`: one state field at checkpoint.
-- `model_config_patch`: temperature, max steps, model name, or provider config.
+Use retrieval, tool-schema, model-config, or policy interventions only when the baseline directly points there.
 
-Use expected base hashes when patching observed context. They prevent stale experiments.
+## Ranking
 
-## Prioritization
+Prefer hypotheses with:
 
-Rank ideas by:
+1. proximity to the decision or first divergence;
+2. one direct downstream path;
+3. low fixture burden;
+4. an actionable outcome;
+5. low side-effect risk.
 
-1. Proximity to first divergence.
-2. Directness of downstream path.
-3. Ability to isolate one change.
-4. Low fixture burden.
-5. Actionability if supported.
-6. Low safety risk.
+## Validity Gates
 
-High-value hypotheses often target tool outputs, retrieval chunks, system instructions, and tool descriptions because they are concrete and replayable.
+- Use three repetitions for a supported comparative claim.
+- Keep side-effecting tools blocked or fixture-backed.
+- If tool output is the suspected cause, test at least two credible fixture values before treating the effect as robust.
+- If traces become non-comparable, narrow the change or move to a later pre-decision checkpoint.
+- If trials disagree, label nondeterminism and repeat; do not average away the disagreement.
 
-## Trial Planning
+## Reject These First Tests
 
-- Use `repetitions: 1` for quick triage.
-- Use `repetitions: 2` or `3` for a fast confidence signal.
-- Use more repetitions when model policy is live or nondeterministic.
-- Set `maxReplays` to cap runaway experiments.
-- Use `minimum_trials` gates when making comparative claims.
-
-## Fixture Planning
-
-Before running, predict which tools may diverge:
-
-- Read-only lookup tools usually accept analyst or simulator fixtures.
-- Side-effecting tools should be blocked or simulated.
-- External mutation tools need explicit provenance and audit labels.
-- If the tool output is the suspected cause, run at least two fixture variants.
-
-Never blend fixture-dependent and observed outcomes without labeling them separately.
-
-## Common Pitfalls
-
-- Patching too much at once: split into separate hypotheses.
-- Starting after the cause: choose an earlier checkpoint.
-- Treating final-answer diff as root cause: inspect trace and tool diffs.
-- Ignoring tool schema changes: the model may choose tools based on descriptions.
-- Ignoring missing context: if inventory lacks retrieval or memory, say so.
-- Over-reading low-N results: mark inconclusive and recommend repeats.
-
-## Next Experiment Heuristics
-
-- If top effect is fixture-sensitive: run alternate fixtures.
-- If top effect is early divergence: patch a narrower upstream input.
-- If result is non-comparable: restart from a later checkpoint or reduce intervention size.
-- If no effect: test a sibling hypothesis near the same decision point.
-- If repeated trials disagree: run determinism probe or increase repetitions.
+- “The model was confused.”
+- A full prompt rewrite.
+- Several changed variables in one arm.
+- A checkpoint after the suspected cause.
+- An outcome-only diff with no trace-level evidence.

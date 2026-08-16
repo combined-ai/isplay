@@ -1,50 +1,30 @@
 ---
 title: Agent-Led Analysis
-description: Install the bundled isplay-analysis skill and let an analyst agent run a bounded investigation.
+description: Use the isplay skill to investigate a captured decision through one explicit workflow state at a time.
 ---
 
-The repo includes an `isplay-analysis` skill for Codex-style agents. It teaches the agent to start the stack, select a project, discover runs, form narrow hypotheses, run replay or experiments, resolve fixture requirements, and write validity-bounded reports.
-
-## 1. Install The Skill
+## 1. Install
 
 ```bash
 npx skills add combined-ai/isplay --skill isplay-analysis -a codex
 ```
 
-The command installs directly into Codex. Omit `-a codex` if you want the Skills CLI to prompt for another supported agent. Restart the agent app after installation.
+Restart the agent app after installation.
 
-## 2. Start With A Direct Prompt
+## 2. Ask
 
 ```text
-Use $isplay-analysis. Start isplay if needed, create or select a project, wire the right adapter for this project, capture my next run, discover the trace, replay likely hypotheses, resolve fixture requirements when safe, and return an evidence-bounded RCA report with validity labels.
+Use $isplay-analysis to investigate run <runId> in project <projectId>. Follow the investigation state, test only narrow hypotheses, and return an evidence-bounded RCA.
 ```
 
-## 3. What The Agent Should Do
+## 3. Verify
 
-<Steps>
-  <Step>Verify `ISPLAY_API_URL` and `ISPLAY_PROJECT_ID`.</Step>
-  <Step>Capture or select the target run.</Step>
-  <Step>Run `discover run`, context inventory, checkpoint listing, and event inspection.</Step>
-  <Step>Write an observed baseline before forming a cause claim.</Step>
-  <Step>Create one branch per hypothesis.</Step>
-  <Step>Use recorded model replay and pause-for-fixture tool replay by default.</Step>
-  <Step>Resolve fixture requirements only with explicit provenance and scope.</Step>
-  <Step>Return a report with first divergence, metrics, effects, comparability, validity labels, and next actions.</Step>
-</Steps>
+The agent should first run:
 
-## 4. How To Review The Output
+```bash
+isplay investigate <runId>
+```
 
-Check that the final answer includes:
+It should stop on missing capture/checkpoints, wait on in-progress replay, request provenance for missing fixtures, and report only from `ready_to_report` evidence.
 
-| Required item | Why |
-| --- | --- |
-| Base run ID and project ID | Makes the investigation reproducible. |
-| Replay or experiment IDs | Lets you inspect evidence later. |
-| Replay policy | Defines evidence strength. |
-| Fixture provenance | Explains conditional dependencies. |
-| First divergence | Shows where behavior changed. |
-| Metrics and effects | Connects trace differences to the conclusion. |
-| Validity labels | Prevents overclaiming. |
-| Next actions | Makes uncertainty actionable. |
-
-If the report jumps straight to a cause without these items, ask it to rerun discovery and cite evidence.
+The final report must distinguish baseline observations from replay effects and include IDs, first divergence, comparability, fixtures, validity labels, residual uncertainty, and one next test.

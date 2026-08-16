@@ -12,10 +12,11 @@ export class ApiTransport {
 
   constructor(options: ApiClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? process.env.ISPLAY_API_URL ?? "http://127.0.0.1:7373";
+    const apiKey = options.apiKey ?? process.env.ISPLAY_API_KEY;
     this.fetchImpl = options.fetch ? (request) => options.fetch?.(request) ?? fetch(request) : (request) => fetch(request);
     this.client = createClient<IsplayPaths>({
       baseUrl: this.baseUrl,
-      headers: options.headers,
+      headers: { ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}), ...options.headers },
       fetch: this.fetchImpl
     });
   }

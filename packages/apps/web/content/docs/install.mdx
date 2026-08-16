@@ -3,7 +3,7 @@ title: Install isplay
 description: The clear path for installing isplay with the agent skill or wiring one adapter manually.
 ---
 
-Most teams should use the agent skill. It installs the right pieces for the repo, chooses the adapter, captures the next run, and starts the investigation loop.
+Use one capture adapter for your runtime, then use the agent skill for the investigation loop.
 
 ## Recommended: Agent Skill
 
@@ -20,7 +20,7 @@ npx skills add combined-ai/isplay --skill isplay-analysis -a codex
     **Restart Codex, then prompt the agent.**
 
 ```text
-Use $isplay-analysis to set up isplay for this repo, choose the right adapter, capture my next run, and return an evidence-bounded RCA report.
+Use $isplay-analysis to investigate run <runId> and return an evidence-bounded RCA report.
 ```
 
   </Step>
@@ -160,7 +160,7 @@ Once a run exists, use the skill for the investigation loop or inspect the run m
   <Tab>
 
 ```text
-Use $isplay-analysis. Find my latest captured run, inspect the context inventory, branch likely hypotheses, replay them, resolve fixture requirements when safe, and return an RCA report with validity labels.
+Use $isplay-analysis to investigate run <runId>, follow its evidence state, test narrow hypotheses, and return an RCA report with validity labels.
 ```
 
   </Tab>
@@ -168,8 +168,7 @@ Use $isplay-analysis. Find my latest captured run, inspect the context inventory
 
 ```bash
 npx isplay runs list --project "$ISPLAY_PROJECT_ID"
-npx isplay discover run <runId>
-npx isplay runs checkpoints <runId>
+npx isplay investigate <runId>
 ```
 
   </Tab>

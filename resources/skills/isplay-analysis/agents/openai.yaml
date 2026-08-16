@@ -1,7 +1,7 @@
 interface:
   display_name: "isplay Analysis"
-  short_description: "Analyze isplay traces and experiments"
-  default_prompt: "Use $isplay-analysis to investigate why an agent run behaved the way it did."
+  short_description: "Explain agent decisions with replay"
+  default_prompt: "Use $isplay-analysis to investigate this captured run and return an evidence-bounded RCA."
 
 policy:
   allow_implicit_invocation: true

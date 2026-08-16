@@ -1,95 +1,38 @@
-# Analyst Report Template
+# Evidence-Bounded RCA Template
 
-Use this structure for final outputs. Keep claims tied to evidence and validity labels.
-
-## Executive Finding
-
-State the most likely supported explanation in one paragraph:
+## Finding
 
 ```text
-The strongest tested explanation is <hypothesis>. Under <policy/fixture assumptions>, intervention <X> changed <metric/effect>. Evidence is <supported/inconclusive/invalid> because <validity labels>.
+The strongest tested explanation is <hypothesis>. Under <recorded replay or named fixture>, changing <one intervention> changed <effect>. This is <supported/inconclusive/invalid> because <validity labels and trial/comparability facts>.
 ```
 
-## Scope
+## Reproducibility
 
-- Project:
-- Base run(s):
-- Checkpoint selector:
-- Experiment:
-- Replay policies:
-- Trial plan:
+- Project and base run:
+- Checkpoint:
+- Experiment and replay IDs:
+- Policy and repetitions:
 
-## Baseline Behavior
+## Observed Baseline
 
-- User/task input:
-- Model/provider/settings:
-- Relevant prompts/messages:
-- Tools available:
-- Key tool calls:
-- Key tool outputs:
-- Final behavior:
+- Task and constraints:
+- Relevant context IDs/hashes:
+- Tool sequence and outputs:
+- Final decision:
 
-## Hypotheses Tested
+## Replay Evidence
 
-For each hypothesis:
-
-- Statement:
-- Target refs:
-- Intervention:
-- Expected effect:
-- Trials:
-- Fixture plan:
-- Result:
-
-## Ranked Effects
-
-For each top effect:
-
-- Rank and title:
-- Score:
-- Status:
-- Confidence `n`, low, high:
-- Validity labels:
-- Evidence refs:
-- What changed downstream:
-- Recommended next action:
-
-## Diffs And Divergence
-
-- Unchanged prefix:
+- Hypothesis and single intervention:
 - First divergence:
-- Changed descendants:
-- Tool sequence distance:
-- Tool args/output changes:
-- State/output diffs:
-- Side-effect diff:
+- Relevant diffs/metrics/effects:
 - Comparability:
-
-## Fixture And Validity Notes
-
-- Fixture requirements opened:
-- Fixtures submitted:
-- Fixture provenance:
-- Fixture dependency rate:
-- Non-comparable rate:
-- Model nondeterminism checks:
-- Unsupported evidence:
+- Fixture provenance and dependence:
+- Validity labels:
 
 ## Conclusion
 
-Use bounded language:
+State what was observed, what changed only under replay, and what remains unsupported. Use “under this fixture” for fixture-dependent results and “suggests” for low-N evidence.
 
-- "Observed" for base trace facts.
-- "Under replay" for recorded-only replay results.
-- "Under fixture" for analyst/simulator/AI fixture results.
-- "Suggests" for low-N or fixture-sensitive effects.
-- "Unsupported" when evidence is missing.
+## Next Test
 
-## Next Experiments
-
-List the smallest follow-up experiments:
-
-1. Reduce uncertainty by repeating top arm or adding fixture variants.
-2. Narrow broad interventions.
-3. Test sibling context/tool/retrieval hypotheses.
-4. Move checkpoint earlier or later if comparability is poor.
+Name only the smallest experiment that would reduce the most important remaining uncertainty.

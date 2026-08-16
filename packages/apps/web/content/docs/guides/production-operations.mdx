@@ -23,7 +23,11 @@ export DATABASE_URL=postgres://...
 export ISPLAY_ARTIFACTS_DIR=/var/lib/isplay/artifacts
 export ISPLAY_API_URL=https://isplay.internal.example
 export ISPLAY_PROJECT_ID=project_...
+export ISPLAY_HOST=0.0.0.0
+export ISPLAY_API_KEY='<secret from your secret manager>'
 ```
+
+The server binds to `127.0.0.1` by default. Any non-loopback `ISPLAY_HOST` is rejected unless `ISPLAY_API_KEY` is set. The CLI, SDK, and API client read the key and send it as a bearer token automatically. Put TLS and your normal network controls in front of the service; the built-in key is a minimum deployment boundary, not a multi-tenant identity system.
 
 ## Operational Safety
 
@@ -32,6 +36,7 @@ export ISPLAY_PROJECT_ID=project_...
 - Classify tools before capture reaches production.
 - Keep artifact backups aligned with Postgres backups.
 - Treat the artifact store as sensitive evidence storage.
+- Store `ISPLAY_API_KEY` in a secret manager and rotate it through the normal deployment process.
 - Review retention rules before capturing regulated data.
 
 ## Known Current Limits
@@ -45,4 +50,5 @@ npx isplay doctor
 npx isplay health
 npx isplay projects get "$ISPLAY_PROJECT_ID"
 npx isplay runs list --project "$ISPLAY_PROJECT_ID"
+npx isplay investigate <runId>
 ```

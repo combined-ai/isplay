@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { IsplayStore } from "@isplay/postgres";
 import { createApp } from "./app.js";
+import { assertSafeExposure } from "./index.js";
 
 describe("@isplay/server OpenAPI", () => {
   it("publishes registered API paths", async () => {
@@ -9,6 +10,7 @@ describe("@isplay/server OpenAPI", () => {
     expect(Object.keys(document.paths)).toContain("/v1/projects");
     expect(Object.keys(document.paths)).toContain("/v1/replays");
     expect(Object.keys(document.paths)).toContain("/v1/runs/{id}/context-inventory");
+    expect(Object.keys(document.paths)).toContain("/v1/runs/{id}/investigation");
     expect(Object.keys(document.paths)).toContain("/v1/hypothesis-batches");
     expect(Object.keys(document.paths)).toContain("/v1/experiments/{id}/statistics");
     expect(Object.keys(document.paths)).toContain("/v1/effects:rank");
@@ -22,6 +24,15 @@ describe("@isplay/server OpenAPI", () => {
     });
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: "Invalid request", code: "invalid_request", retryable: false, recoverable: true });
+  });
+
+  it("requires replay evidence for persisted analysis", async () => {
+    const response = await createApp({} as IsplayStore).request("/v1/analysis-runs", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ projectId: "project_1", baseRunId: "run_1" })
+    });
+    expect(response.status).toBe(400);
   });
 
   it("serves catalog and context inventory for analyst discovery", async () => {
@@ -106,5 +117,15 @@ describe("@isplay/server OpenAPI", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual([]);
     expect(fetchedBaseEvents).toBe(false);
+  });
+
+  it("protects remote API access while keeping local development simple", async () => {
+    expect(() => assertSafeExposure("127.0.0.1")).not.toThrow();
+    expect(() => assertSafeExposure("0.0.0.0")).toThrow("ISPLAY_API_KEY");
+    expect(() => assertSafeExposure("0.0.0.0", "secret")).not.toThrow();
+
+    const app = createApp({} as IsplayStore, { apiKey: "secret" });
+    expect((await app.request("/v1/projects/project_1")).status).toBe(401);
+    expect((await app.request("/v1/projects/project_1", { headers: { authorization: "Bearer wrong" } })).status).toBe(401);
   });
 });

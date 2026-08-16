@@ -46,8 +46,13 @@ export async function executeReplay(store: IsplayStore, replay: Replay): Promise
 }
 
 export async function createPersistedAnalysis(store: IsplayStore, input: CreateAnalysisRunInput): Promise<PersistedAnalysis> {
-  const diffs = input.replayId ? await store.listDiffs(input.replayId) : [];
-  const metrics = input.replayId ? await store.listMetrics(input.replayId) : [];
+  const replay = await store.getReplay(input.replayId);
+  if (!replay) throw new Error(`Replay not found: ${input.replayId}`);
+  if (replay.projectId !== input.projectId || replay.baseRunId !== input.baseRunId) {
+    throw new Error(`Replay ${input.replayId} does not belong to run ${input.baseRunId} in project ${input.projectId}`);
+  }
+  if (replay.status !== "ok") throw new Error(`Replay ${input.replayId} must be complete before analysis; current status is ${replay.status}`);
+  const [diffs, metrics] = await Promise.all([store.listDiffs(input.replayId), store.listMetrics(input.replayId)]);
   return store.putAnalysisOutput(createAnalysisRun({ ...input, diffs, metrics }));
 }
 

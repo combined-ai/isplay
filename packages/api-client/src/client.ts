@@ -25,6 +25,7 @@ import type {
   ExperimentStatistics,
   FixtureRequirement,
   Intervention,
+  InvestigationBundle,
   Metric,
   ModelCall,
   Project,
@@ -124,6 +125,7 @@ export class IsplayApiClient {
   getCheckpointContextInventory(id: string): Promise<ContextInventory> { return this.analysis.checkpointInventory(id); }
   searchContext(input: ContextSearchInput): Promise<ContextItem[]> { return this.analysis.searchContext(input); }
   getRunCatalog(runId: string): Promise<Catalog> { return this.runs.catalog(runId); }
+  getInvestigation(runId: string, replayId?: string): Promise<InvestigationBundle> { return this.runs.investigation(runId, replayId); }
   createExperiment(input: CreateExperimentInput): Promise<CreateExperimentResponse> { return this.analysis.createExperiment(input); }
   createHypothesisBatch(input: CreateHypothesisBatchInput): Promise<HypothesisBatchCreateResponse> { return this.analysis.createHypothesisBatch(input); }
   getExperiment(id: string): Promise<Experiment> { return this.analysis.experiment(id); }

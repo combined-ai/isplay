@@ -27,6 +27,7 @@ import type {
   FixtureRequirement,
   FixtureUse,
   Hypothesis,
+  InvestigationBundle,
   Intervention,
   Metric,
   ModelCall,
@@ -125,6 +126,7 @@ export type IsplayPaths = {
   "/v1/runs/{id}/branches": { post: Path<{ id: string }> & Post<CreateBranchInput, Branch> };
   "/v1/runs/{id}/context-inventory": { get: Path<{ id: string }> & Ok<ContextInventory> };
   "/v1/runs/{id}/catalog": { get: Path<{ id: string }> & Ok<Catalog> };
+  "/v1/runs/{id}/investigation": { get: Path<{ id: string }> & Query<{ replayId?: string }> & Ok<InvestigationBundle> };
   "/v1/artifacts": { post: Post<CreateArtifactInput, Artifact> };
   "/v1/artifacts/{id}": { get: Path<{ id: string }> & Ok<Artifact & { payload?: unknown }> };
   "/v1/branches/{id}": { get: Path<{ id: string }> & Ok<Branch> };

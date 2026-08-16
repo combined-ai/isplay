@@ -77,10 +77,16 @@ Then run it:
 node capture-demo.mjs
 ```
 
-## Branch And Replay
+Open the captured evidence before forming a hypothesis:
 
 ```bash
 RUN_ID="$(npx isplay runs list --project "$ISPLAY_PROJECT_ID" | jq -r '.[0].id')"
+npx isplay investigate "$RUN_ID"
+```
+
+## Branch And Replay
+
+```bash
 CHECKPOINT_ID="$(npx isplay runs checkpoints "$RUN_ID" | jq -r '.[0].id')"
 BRANCH_ID="$(npx isplay branch create --project "$ISPLAY_PROJECT_ID" --from "$RUN_ID" --checkpoint "$CHECKPOINT_ID" --name receipt-found | jq -r .id)"
 
@@ -97,6 +103,7 @@ npx isplay branch intervene "$BRANCH_ID" \
 REPLAY_ID="$(npx isplay replay "$RUN_ID" --project "$ISPLAY_PROJECT_ID" --branch "$BRANCH_ID" | jq -r .id)"
 npx isplay replay events "$REPLAY_ID"
 npx isplay replay diff "$REPLAY_ID"
+npx isplay investigate "$RUN_ID" --replay "$REPLAY_ID"
 ```
 
 If replay pauses for a fixture, add a fixture with explicit provenance, then resume:

@@ -90,7 +90,7 @@ export const CreateToolFixtureSchema = z.object({
 export const CreateAnalysisRunSchema = z.object({
   projectId: z.string(),
   baseRunId: z.string(),
-  replayId: z.string().optional(),
+  replayId: z.string(),
   experimentId: z.string().optional(),
   metadata: MetadataSchema.optional()
 });

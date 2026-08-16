@@ -104,7 +104,7 @@ export const ToolProposalDoc = z.object({ ...BaseDoc, projectId: z.string(), run
 export const ToolExecutionDoc = z.object({ ...BaseDoc, projectId: z.string(), runId: z.string(), proposalId: OptionalString, toolCallId: OptionalString, toolName: z.string(), status: z.string(), argsArtifactId: OptionalString, resultArtifactId: OptionalString, argsHash: OptionalString, resultHash: OptionalString, sideEffectClass: z.string(), startedAt: z.string(), endedAt: OptionalString, error: OptionalString, metadata: MetadataDoc });
 
 export const AnalysisRunDoc = z.object({ ...BaseDoc, projectId: z.string(), baseRunId: z.string(), experimentId: z.string().optional(), replayId: z.string().optional(), validityLabels: z.array(z.string()), summary: z.string().optional(), metadata: MetadataDoc });
-export const CreateAnalysisRunDoc = z.object({ projectId: z.string(), baseRunId: z.string(), replayId: z.string().optional(), experimentId: z.string().optional(), metadata: MetadataDoc.optional() });
+export const CreateAnalysisRunDoc = z.object({ projectId: z.string(), baseRunId: z.string(), replayId: z.string(), experimentId: z.string().optional(), metadata: MetadataDoc.optional() });
 export const EvidenceNodeDoc = z.object({ ...BaseDoc, projectId: z.string(), analysisRunId: z.string(), type: z.string(), label: z.string(), refId: OptionalString, weight: z.number().optional(), metadata: MetadataDoc });
 export const EvidenceEdgeDoc = z.object({ ...BaseDoc, projectId: z.string(), analysisRunId: z.string(), fromNodeId: z.string(), toNodeId: z.string(), relation: z.string(), weight: z.number().optional(), metadata: MetadataDoc });
 
@@ -125,3 +125,22 @@ export const ContextItemDoc = z.object({ ...BaseDoc, projectId: z.string(), runI
 export const ContextInventoryDoc = z.object({ projectId: z.string(), runId: OptionalString, checkpointId: OptionalString, modelCallId: OptionalString, items: z.array(ContextItemDoc), summary: z.record(z.string(), z.number()), metadata: MetadataDoc });
 export const ContextSearchDoc = z.object({ projectId: z.string(), runId: OptionalString, kinds: z.array(z.string()).optional(), query: OptionalString, limit: z.number().optional(), offset: z.number().optional() });
 export const CatalogDoc = z.object({ projectId: z.string(), runId: OptionalString, observed: z.any(), capabilities: z.any(), nextActions: z.array(z.string()) });
+export const InvestigationBundleDoc = z.object({
+  schemaVersion: z.literal("1"),
+  run: RunDoc,
+  catalog: CatalogDoc,
+  context: ContextInventoryDoc,
+  checkpoints: z.array(CheckpointDoc),
+  events: z.array(EventDoc),
+  replayEvidence: z.object({
+    replay: ReplayDoc,
+    requirements: z.array(FixtureRequirementDoc),
+    diffs: z.array(DiffDoc),
+    metrics: z.array(MetricDoc),
+    effects: z.array(EffectCandidateDoc),
+    validityLabels: z.array(z.string())
+  }).optional(),
+  state: z.enum(["needs_capture", "needs_checkpoint", "ready_to_test", "replay_in_progress", "needs_fixture", "replay_failed", "ready_to_report"]),
+  missingEvidence: z.array(z.object({ code: z.string(), message: z.string() })),
+  nextActions: z.array(z.string())
+});

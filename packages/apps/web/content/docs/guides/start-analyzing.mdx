@@ -1,105 +1,63 @@
 ---
 title: Start Analyzing
-description: After capture is installed, use the skill or CLI to discover a run, test hypotheses, resolve fixtures, and write a bounded RCA.
+description: Open one investigation bundle, test a few narrow hypotheses, and report only what replay supports.
 ---
 
-This is the first workflow to run after capture is wired and at least one run exists.
-
-## Agent Path
-
-```text
-Use $isplay-analysis. Find my latest captured run in project <projectId>, inspect the catalog and context inventory, branch likely hypotheses, run replay experiments with recorded model policy and pause-for-fixture tool policy, resolve fixture requirements when safe, and return an RCA report with validity labels.
-```
-
-The agent should return IDs and evidence, not just prose.
-
-## Manual Path
-
-<Tabs items={["Discover", "Baseline", "Hypothesize", "Replay", "Report"]}>
-<Tab>
+After capture, the primary analyst interface is one command:
 
 ```bash
-npx isplay runs list --project "$ISPLAY_PROJECT_ID"
-npx isplay discover run <runId>
-npx isplay runs context <runId>
-npx isplay runs checkpoints <runId>
+npx isplay investigate <runId>
 ```
 
-Capture the catalog, context summary, and checkpoint list.
+It returns the run, model-visible context, checkpoints, timeline, evidence gaps, and one workflow `state`.
 
-</Tab>
-<Tab>
+## Follow The State
 
-Write down:
+| State | Action |
+| --- | --- |
+| `needs_capture` | Stop and capture the missing timeline or model-visible context. |
+| `needs_checkpoint` | Capture a new run with a checkpoint before the decision. |
+| `ready_to_test` | Write the observed baseline and test one to three hypotheses. |
+| `replay_in_progress` | Wait; do not interpret partial replay output. |
+| `needs_fixture` | Resolve the named requirement with explicit provenance. |
+| `replay_failed` | Inspect the error and do not draw a cause conclusion. |
+| `ready_to_report` | Write the bounded RCA. |
 
-- User/task input.
-- Model provider, model, settings, and operation.
-- System/developer/user prompt constraints.
-- Tool schemas available to the model.
-- Tool proposals, args, executions, outputs, and errors.
-- Retrieval and memory items.
-- Checkpoint state.
-- Final response or side effect.
+## Test A Hypothesis
 
-</Tab>
-<Tab>
+Each first-pass hypothesis should change one prompt/context item, tool argument/result, or checkpoint state field. Use one batch, three repetitions, and the safe defaults:
 
-Turn possible causes into narrow tests:
-
-```text
-Because <context/tool/state evidence> entered at <point>, the agent chose <behavior>.
-If we <intervention>, then <metric or effect> should <direction>, under <policy/fixture assumptions>.
+```json
+{
+  "model": "recorded-only",
+  "tool": "pause-for-fixture",
+  "drift": "continue_to_terminal",
+  "maxSteps": 100
+}
 ```
 
-</Tab>
-<Tab>
+Run the batch:
 
 ```bash
-npx isplay branch create --from <runId> --checkpoint <checkpointId> --project "$ISPLAY_PROJECT_ID"
-npx isplay branch intervene <branchId> --project "$ISPLAY_PROJECT_ID" --kind <kind> --target-ref <refId> --patch patch.json
-npx isplay replay <runId> --project "$ISPLAY_PROJECT_ID" --branch <branchId>
-npx isplay replay requirements <replayId>
+npx isplay experiments run experiment.json
 ```
 
-If requirements are open, resolve them before interpreting final effects.
-
-</Tab>
-<Tab>
+If replay pauses, inspect requirements and add only provenance-labeled output:
 
 ```bash
-npx isplay replay diff <replayId>
-npx isplay replay metrics <replayId>
-npx isplay effects replay <replayId>
-npx isplay analyze <runId> --project "$ISPLAY_PROJECT_ID" --replay <replayId>
+npx isplay requirements list <experimentId>
+npx isplay fixtures add <replayId> --project "$ISPLAY_PROJECT_ID" --tool <toolName> --file fixture-output.json
+npx isplay replay resume <replayId>
 ```
 
-Your report should cite replay IDs, effect IDs, fixture provenance, comparability, and validity labels.
+## Open The Evidence
 
-</Tab>
-</Tabs>
-
-## Manual RCA Template
-
-```text
-The strongest tested explanation is <hypothesis>.
-Under model policy <modelPolicy> and tool policy <toolPolicy>, intervention <intervention> changed <effect/metric>.
-The first divergence was step <n>, comparing <base event> to <branch event>.
-The result is <supported/inconclusive/invalid> because <validity labels>.
-Fixture dependence: <none/provenance and scope>.
-Residual uncertainty: <missing context, low-N, non-comparable trace, nondeterminism, or untested sibling hypotheses>.
-Next experiment: <smallest follow-up>.
+```bash
+npx isplay investigate <runId> --replay <replayId>
 ```
 
-## Stop Conditions
+Report observed baseline facts separately from what changed under replay. Include the run, checkpoint, experiment/replay IDs, first divergence, relevant diffs/effects, comparability, fixture provenance, validity labels, residual uncertainty, and one next test.
 
-Stop and report uncertainty when:
-
-- There is no usable checkpoint before the suspected cause.
-- Context inventory lacks the prompt, tool, retrieval, memory, or state evidence needed for the question.
-- Replay is non-comparable after a broad intervention.
-- Fixture requirements cannot be satisfied safely.
-- The result depends on an AI or simulator fixture and no sensitivity check was run.
-
-<Callout type="warning" title="Bound the answer">
-The final output should read like an audit trail, not a confident story. Tie every claim to observed trace evidence or replay output.
+<Callout type="warning" title="Do not fill evidence gaps with a story">
+If the bundle says capture is incomplete, no checkpoint exists, a fixture is missing, or replay failed, that condition is the result until new evidence is available.
 </Callout>

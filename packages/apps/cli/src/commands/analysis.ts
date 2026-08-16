@@ -9,7 +9,19 @@ export function registerAnalysisCommands(program: Command): void {
   registerExperiments(program);
   registerEffects(program);
   registerRequirements(program);
+  registerInvestigate(program);
   registerAnalyze(program);
+}
+
+function registerInvestigate(program: Command): void {
+  program
+    .command("investigate")
+    .description("Get the complete evidence bundle and next safe action for a run")
+    .argument("<runId>")
+    .option("--replay <replayId>", "Include replay evidence and validity labels")
+    .action(async (runId: string, options: { replay?: string }) => {
+      printJson(await createApiClient().getInvestigation(runId, options.replay));
+    });
 }
 
 function registerDiscover(program: Command): void {
@@ -84,8 +96,8 @@ function registerAnalyze(program: Command): void {
     .description("Create an evidence-bounded analysis run")
     .argument("<runId>")
     .option("--project <projectId>", "Project id")
-    .option("--replay <replayId>", "Replay id")
-    .action(async (runId: string, options: { project?: string; replay?: string }) => {
+    .requiredOption("--replay <replayId>", "Completed replay id")
+    .action(async (runId: string, options: { project?: string; replay: string }) => {
       printJson(await createApiClient().createAnalysisRun({ projectId: requiredProjectId(options.project), baseRunId: runId, replayId: options.replay }));
     });
 }

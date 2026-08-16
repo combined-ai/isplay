@@ -44,6 +44,7 @@ const parityMethods = [
   "getCheckpointContextInventory",
   "searchContext",
   "getRunCatalog",
+  "getInvestigation",
   "createExperiment",
   "createHypothesisBatch",
   "getExperiment",

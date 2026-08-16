@@ -1,6 +1,7 @@
 export * from "./schemas/capture/policy.js";
 export * from "./schemas/common/json.js";
 export * from "./schemas/context/inventory.js";
+export * from "./schemas/context/investigation.js";
 export * from "./schemas/experiments/analysis.js";
 export * from "./schemas/experiments/effects.js";
 export * from "./schemas/experiments/experiment-inputs.js";

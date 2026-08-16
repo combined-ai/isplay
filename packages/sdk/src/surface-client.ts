@@ -76,6 +76,7 @@ export class SdkSurfaceClient extends ModelToolCaptureClient {
   getCheckpointContextInventory(id: string) { return this.api.getCheckpointContextInventory(id); }
   searchContext(input: Parameters<typeof this.api.searchContext>[0]) { return this.api.searchContext(input); }
   getRunCatalog(runId: string) { return this.api.getRunCatalog(runId); }
+  getInvestigation(runId: string, replayId?: string) { return this.api.getInvestigation(runId, replayId); }
   createExperiment(input: Omit<CreateExperimentInput, "projectId"> & { projectId?: string }): Promise<CreateExperimentResponse> { return this.api.createExperiment({ ...input, projectId: input.projectId ?? this.projectId }); }
   createHypothesisBatch(input: Omit<CreateHypothesisBatchInput, "projectId"> & { projectId?: string }): Promise<HypothesisBatchCreateResponse> { return this.api.createHypothesisBatch({ ...input, projectId: input.projectId ?? this.projectId }); }
   getExperiment(id: string) { return this.api.getExperiment(id); }

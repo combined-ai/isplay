@@ -12,6 +12,7 @@ export function registerServerCommands(program: Command): void {
     .command("start")
     .description("Start local Postgres, API, and embedded worker")
     .option("--port <port>", "API port", parsePort, 7373)
+    .option("--host <host>", "Bind host", process.env.ISPLAY_HOST ?? "127.0.0.1")
     .action(startAction);
 
   program.command("init").description("Create local isplay directories").action(initAction);
@@ -25,11 +26,11 @@ export function registerServerCommands(program: Command): void {
   });
 }
 
-async function startAction(options: { port: number }): Promise<void> {
+async function startAction(options: { port: number; host: string }): Promise<void> {
   const artifactsDir = path.join(process.cwd(), ".isplay", "artifacts");
   await mkdir(artifactsDir, { recursive: true });
   const connectionString = process.env.DATABASE_URL ?? (await ensurePostgresContainer());
-  const { url } = await startServer({ port: options.port, connectionString, artifactsDir });
+  const { url } = await startServer({ port: options.port, host: options.host, connectionString, artifactsDir });
   await startWorker({ connectionString, artifactsDir });
   console.log(`isplay API listening at ${url}`);
   console.log("isplay worker running");
@@ -48,7 +49,8 @@ async function doctorAction(_options: unknown, command: Command): Promise<void> 
       node: process.version,
       cwd: process.cwd(),
       docker: (await dockerAvailable()) ? "available" : "missing",
-      api: createApiClient().baseUrl
+      api: createApiClient().baseUrl,
+      auth: process.env.ISPLAY_API_KEY ? "configured" : "local-only"
     },
     command
   );

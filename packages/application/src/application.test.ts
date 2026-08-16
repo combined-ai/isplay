@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { nowIso, type Experiment, type ExperimentArm, type Replay, type ReplayAttempt } from "@isplay/core";
 import type { IsplayStore } from "@isplay/postgres";
 import { runExperiment } from "./experiments.js";
-import { executeReplay } from "./replay.js";
+import { getInvestigationBundle } from "./investigation.js";
+import { createPersistedAnalysis, executeReplay } from "./replay.js";
 
 describe("@isplay/application orchestration", () => {
   it("marks replay and attempt error before rethrowing unexpected replay failures", async () => {
@@ -83,6 +84,36 @@ describe("@isplay/application orchestration", () => {
     expect(createdReplays).toBe(1);
     expect(result.status).toBe("paused");
     expect(arm.replayIds).toHaveLength(1);
+  });
+
+  it("returns one read-only bundle with an explicit next workflow state", async () => {
+    const timestamp = nowIso();
+    const store = {
+      getRun: async () => ({ id: "run_1", createdAt: timestamp, projectId: "project_1", status: "ok", startedAt: timestamp, metadata: {} }),
+      getRunCatalog: async () => ({ projectId: "project_1", runId: "run_1", observed: {}, capabilities: {}, nextActions: [] }),
+      getRunContextInventory: async () => ({
+        projectId: "project_1",
+        runId: "run_1",
+        items: [{ id: "context_1", createdAt: timestamp, projectId: "project_1", runId: "run_1", kind: "user_message", path: "request.prompt", contentHash: "hash", provenance: "captured", visibility: "model_visible", redactionState: "redacted", metadata: {} }],
+        summary: { user_message: 1 },
+        metadata: {}
+      }),
+      listCheckpoints: async () => [{ id: "checkpoint_1", createdAt: timestamp, projectId: "project_1", runId: "run_1", name: "before-decision", stateArtifactId: "artifact_1", stateHash: "hash", packageVersions: {}, metadata: {} }],
+      getEvents: async () => [{ id: "event_1", createdAt: timestamp, projectId: "project_1", runId: "run_1", seq: 0, type: "run.started", occurredAt: timestamp, data: {}, metadata: {} }]
+    } as unknown as IsplayStore;
+
+    const bundle = await getInvestigationBundle(store, "run_1");
+
+    expect(bundle.state).toBe("ready_to_test");
+    expect(bundle.missingEvidence).toEqual([]);
+    expect(bundle.nextActions[0]).toContain("one hypothesis batch");
+  });
+
+  it("refuses to attach replay evidence to a different run", async () => {
+    const replay = makeReplay({ status: "ok" });
+    const store = { getReplay: async () => replay } as unknown as IsplayStore;
+
+    await expect(createPersistedAnalysis(store, { projectId: replay.projectId, baseRunId: "run_other", replayId: replay.id })).rejects.toThrow("does not belong");
   });
 });
 

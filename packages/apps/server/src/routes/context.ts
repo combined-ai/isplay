@@ -1,9 +1,11 @@
 import { createRoute, z, type OpenAPIHono } from "@hono/zod-openapi";
+import { getInvestigationBundle } from "@isplay/application";
 import { ContextSearchSchema } from "@isplay/core";
 import { ErrorResponseSchema, jsonBody, jsonContent, registerRoute, type AppBindings } from "../http.js";
-import { CatalogDoc, ContextInventoryDoc, ContextItemDoc, ContextSearchDoc } from "../openapi-schemas.js";
+import { CatalogDoc, ContextInventoryDoc, ContextItemDoc, ContextSearchDoc, InvestigationBundleDoc } from "../openapi-schemas.js";
 
 const IdParamsSchema = z.object({ id: z.string() });
+const InvestigationQuerySchema = z.object({ replayId: z.string().optional() });
 
 export function registerContextRoutes(app: OpenAPIHono<AppBindings>): void {
   registerRoute(
@@ -35,5 +37,15 @@ export function registerContextRoutes(app: OpenAPIHono<AppBindings>): void {
     app,
     createRoute({ method: "get", path: "/v1/runs/{id}/catalog", request: { params: IdParamsSchema }, responses: { 200: jsonContent(CatalogDoc, "Run catalog") } }),
     async (c) => c.json(await c.var.store.getRunCatalog(c.req.valid("param").id), 200)
+  );
+  registerRoute(
+    app,
+    createRoute({
+      method: "get",
+      path: "/v1/runs/{id}/investigation",
+      request: { params: IdParamsSchema, query: InvestigationQuerySchema },
+      responses: { 200: jsonContent(InvestigationBundleDoc, "Complete read-only investigation bundle"), 404: jsonContent(ErrorResponseSchema, "Run or replay not found") }
+    }),
+    async (c) => c.json(await getInvestigationBundle(c.var.store, c.req.valid("param").id, c.req.valid("query").replayId), 200)
   );
 }

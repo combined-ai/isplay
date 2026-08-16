@@ -30,8 +30,12 @@ export function createApiApp(): OpenAPIHono<AppBindings> {
     if (error instanceof ZodError) return errorResponse(c, 400, "invalid_request", "Invalid request", error.flatten(), false, true);
     const message = error instanceof Error ? error.message : String(error);
     if (message.toLowerCase().includes("not found")) return errorResponse(c, 404, "not_found", message, undefined, false, false);
-    if (message.includes("differ") || message.includes("Unsafe") || message.includes("Stale")) return errorResponse(c, 400, "invalid_request", message, undefined, false, true);
-    return errorResponse(c, 500, "internal_error", message, undefined, true, false);
+    if (message.includes("differ") || message.includes("does not belong") || message.includes("must be complete") || message.includes("Unsafe") || message.includes("Stale")) {
+      return errorResponse(c, 400, "invalid_request", message, undefined, false, true);
+    }
+    const requestId = c.req.header("x-request-id") ?? randomUUID();
+    console.error(`[isplay] request ${requestId} failed`, error);
+    return errorResponse(c, 500, "internal_error", "Internal server error", undefined, true, false, requestId);
   });
   return app;
 }
@@ -70,7 +74,7 @@ export function registerRoute(app: OpenAPIHono<AppBindings>, route: unknown, han
   (app as any).openapi(route, handler);
 }
 
-function errorResponse(c: Context, status: 400 | 404 | 500, code: string, message: string, details: unknown, retryable: boolean, recoverable: boolean): Response {
-  const requestId = c.req.header("x-request-id") ?? randomUUID();
+function errorResponse(c: Context, status: 400 | 404 | 500, code: string, message: string, details: unknown, retryable: boolean, recoverable: boolean, knownRequestId?: string): Response {
+  const requestId = knownRequestId ?? c.req.header("x-request-id") ?? randomUUID();
   return c.json({ error: message, code, message, details, requestId, retryable, recoverable }, status);
 }

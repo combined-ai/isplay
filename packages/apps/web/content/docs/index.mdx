@@ -36,7 +36,7 @@ isplay is not a root-cause oracle. It is an evidence system: every conclusion sh
 
 <Steps>
   <Step>Capture a baseline run with enough context, tools, artifacts, and checkpoints to explain the decision later.</Step>
-  <Step>Discover the run catalog and context inventory before writing any theory.</Step>
+  <Step>Open `isplay investigate &lt;runId&gt;` and follow its explicit evidence state before writing any theory.</Step>
   <Step>Convert each plausible cause into one narrow branch intervention from the earliest useful checkpoint.</Step>
   <Step>Replay with recorded model policy and pause-for-fixture tool policy unless the investigation explicitly needs another policy.</Step>
   <Step>Resolve fixture requirements with recorded, analyst, simulator, AI, or live provenance and keep that provenance visible.</Step>
@@ -49,7 +49,7 @@ isplay is not a root-cause oracle. It is an evidence system: every conclusion sh
   <Tab>
 
 ```text
-Use $isplay-analysis to set up isplay for this repo, choose the right adapter, capture my next run, and return an evidence-bounded RCA report.
+Use $isplay-analysis to investigate run <runId> and return an evidence-bounded RCA report.
 ```
 
 Use this when you want an AI analyst to drive the JSON-first loop and produce a bounded report.
@@ -62,7 +62,7 @@ npx isplay start
 export ISPLAY_API_URL="<api url shown by isplay start>"
 npx isplay projects create --name "Agent Lab"
 export ISPLAY_PROJECT_ID="<project id>"
-npx isplay discover run <runId>
+npx isplay investigate <runId>
 ```
 
 Use this when you want exact command control, CI scripting, or a repeatable manual analysis path.

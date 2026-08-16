@@ -2,69 +2,56 @@
 
 ## Core Objects
 
-- `project`: API boundary and logical workspace.
 - `run`: one captured agent execution.
-- `event`: ordered run stream.
-- `model_call`: provider/model/settings plus request and response artifacts.
-- `tool_proposal`: model-proposed tool call.
-- `tool_execution`: actually executed tool call and output/error artifact.
-- `checkpoint`: explicit restart point with state snapshot and hash.
-- `context_inventory`: what entered model/tool/state context.
-- `branch`: checkpoint fork plus interventions.
-- `replay`: replay job/result.
-- `replay_attempt`: one execution attempt of a replay/trial.
-- `replay_step`: step-level replay decision.
-- `fixture_requirement`: missing divergent tool output that pauses replay.
-- `tool_fixture`: recorded or analyst/simulator/live output used during replay.
-- `fixture_use`: actual use of a fixture in an attempt.
-- `experiment`: batch of arms and trials.
-- `effect`: ranked candidate explaining what changed.
+- `event`: ordered timeline item from that run.
+- `context_inventory`: prompt, tool, retrieval, memory, model-setting, and state evidence that entered the decision path.
+- `checkpoint`: a restart point before a decision.
+- `replay`: a recorded trace with one controlled intervention.
+- `fixture_requirement`: a missing tool output that pauses a divergent replay.
+- `diff`: the change between the base and replay traces.
+- `effect`: a ranked, validity-labeled replay finding.
+- `investigation_bundle`: the read-only run, context, timeline, checkpoints, optional replay evidence, workflow state, gaps, and next action.
 
-## Default Policies
+Branches, interventions, experiments, attempts, and evidence graphs support this workflow. Treat them as implementation detail until the core loop needs them.
 
-- Model policy: use `recorded-only` unless the user asks for a diagnostic live policy.
-- Tool policy: use `pause-for-fixture` unless exact recorded-only replay is required.
-- Drift policy: use `continue_to_terminal` for analysis; use `stop_on_first_divergence` only when isolating a single decision.
-- Repetitions: use at least 3 for nondeterminism checks when cost allows; use 2 for a fast smoke test.
+## Safe Defaults
 
-## CLI Map
+- Model: `recorded-only`
+- Tool: `pause-for-fixture`
+- Drift: `continue_to_terminal`
+- Repetitions: `3`
+- First-pass hypotheses: at most `3`
+- First-pass interventions: one `message_patch`, `tool_args_patch`/`tool_result_substitution`, or `state_patch` per arm
+
+## Primary CLI
 
 ```bash
-isplay start
-isplay discover run <runId>
-isplay experiments run <experimentId|file.json>
-isplay experiments results <experimentId>
+isplay runs list --project <projectId>
+isplay investigate <runId>
+isplay experiments run experiment.json
 isplay requirements list <experimentId>
 isplay fixtures add <replayId> --project <projectId> --tool <name> --file output.json
-isplay effects list <experimentId>
-isplay effects explain <effectId> --experiment <experimentId>
-isplay diff <replayId>
+isplay replay resume <replayId>
+isplay investigate <runId> --replay <replayId>
 ```
 
-## API Map
+Use lower-level `discover`, `runs context`, `replay diff`, `replay metrics`, and `effects` commands only when the bundle does not contain enough detail.
 
-- `GET /v1/runs/:id/catalog`
-- `GET /v1/runs/:id/context-inventory`
-- `GET /v1/model-calls/:id/context-inventory`
-- `POST /v1/context/search`
+## Primary API
+
+- `GET /v1/runs/:id/investigation?replayId=...`
 - `POST /v1/hypothesis-batches`
-- `POST /v1/experiments/:id/run`
-- `GET /v1/experiments/:id/results`
 - `GET /v1/experiments/:id/requirements`
-- `GET /v1/experiments/:id/statistics`
-- `GET /v1/experiments/:id/effects`
-- `GET /v1/replays/:id/diff`
-- `GET /v1/replays/:id/effects`
+- `POST /v1/replays/:id/tool-fixtures`
+- `POST /v1/replays/:id/resume`
 
 ## Validity Labels
 
-- `confirmed_by_replay`: comparable replay evidence with no major caveats.
-- `sensitive_to_fixture`: conclusion depends on injected tool output.
-- `model_nondeterministic`: repeated runs varied under same policy.
+- `confirmed_by_replay`: comparable replay evidence without a major caveat.
+- `sensitive_to_fixture`: the finding depends on injected tool output.
+- `model_nondeterministic`: repeated trials differed under the same policy.
 - `diverged_but_comparable`: traces diverged but still support comparison.
-- `non_comparable`: branch drift broke meaningful comparison.
-- `unsupported`: evidence is incomplete or not replay-backed.
+- `non_comparable`: drift broke meaningful comparison.
+- `unsupported`: replay evidence is incomplete.
 
-## Interpretation Rule
-
-Validity labels travel with every conclusion. If an effect is fixture-sensitive and low-N, phrase it as: "Under this fixture and this small trial set, the intervention changed X; more fixture sensitivity trials are needed before treating it as robust."
+Always carry the labels into the conclusion.

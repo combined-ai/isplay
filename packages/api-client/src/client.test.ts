@@ -46,6 +46,39 @@ describe("IsplayApiClient", () => {
     expect(requests[0]?.method).toBe("GET");
     expect(new URL(requests[0]?.url ?? "").pathname).toBe("/v1/jobs/job_1/events");
   });
+
+  it("requests the single investigation endpoint with optional replay evidence", async () => {
+    const requests: Request[] = [];
+    const client = new IsplayApiClient({
+      baseUrl: "http://isplay.test",
+      fetch: async (input) => {
+        requests.push(input as Request);
+        return jsonResponse(200, {});
+      }
+    });
+
+    await client.getInvestigation("run_1", "replay_1");
+
+    const url = new URL(requests[0]?.url ?? "");
+    expect(url.pathname).toBe("/v1/runs/run_1/investigation");
+    expect(url.searchParams.get("replayId")).toBe("replay_1");
+  });
+
+  it("adds bearer authentication when an API key is configured", async () => {
+    const requests: Request[] = [];
+    const client = new IsplayApiClient({
+      baseUrl: "http://isplay.test",
+      apiKey: "secret",
+      fetch: async (input) => {
+        requests.push(input as Request);
+        return jsonResponse(200, { ok: true });
+      }
+    });
+
+    await client.health();
+
+    expect(requests[0]?.headers.get("authorization")).toBe("Bearer secret");
+  });
 });
 
 function jsonResponse(status: number, value: unknown): Response {

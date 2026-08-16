@@ -1,71 +1,45 @@
 ---
 name: isplay-analysis
-description: Use this skill when analyzing isplay captured agent runs, replay traces, context inventories, hypothesis batches, fixture requirements, experiment statistics, or ranked effects. It guides an analyst agent through discovering what entered context, forming and testing hypotheses, running controlled counterfactual experiments, handling fixtures, and producing evidence-bounded reports.
+description: Investigate why an AI agent made a decision from an isplay run. Use for captured runs, replay traces, counterfactual hypothesis tests, fixture requirements, diffs, effects, and evidence-bounded RCA reports. Start from the single investigation bundle, follow its workflow state, and never claim more than the replay evidence supports.
 ---
 
-# isplay Analysis
+# Investigate Agent Decisions With isplay
 
-## Purpose
+## Goal
 
-Use this skill to investigate agent behavior with isplay. The job is to produce evidence-bounded understanding, not causal certainty: discover the trace, raise concrete hypotheses, run controlled replay experiments, handle fixture requirements, compare effects, and report validity labels and residual uncertainty.
+Explain an agent decision from captured evidence and controlled replay. Do not infer intent from the final answer alone and do not claim causal proof.
 
-## Load The Right Reference
+## Core Loop
 
-- For the platform concepts, object model, replay policies, and CLI/API map, read `references/platform-map.md`.
-- For a complete tutorial from run discovery to final report, read `references/tutorial.md`.
-- For forming, prioritizing, and testing hypotheses, read `references/hypothesis-playbook.md`.
-- For reading a specific trace deeply, interpreting divergence, fixtures, and effects, read `references/trace-reading.md`.
-- For copyable JSON inputs and CLI/API recipes, read `references/recipes.md`.
-- For the final analyst report format, read `references/report-template.md`.
+1. Establish `ISPLAY_API_URL`, `ISPLAY_PROJECT_ID`, and `runId`. If `runId` is absent, use `isplay runs list --project "$ISPLAY_PROJECT_ID"` and select the run that matches the user's task; do not silently guess between plausible runs.
+2. Run `isplay investigate <runId>`. Treat its `state` as authoritative:
+   - `needs_capture`: stop the analysis and report the fields in `missingEvidence`.
+   - `needs_checkpoint`: stop counterfactual work and ask for a newly captured run with a checkpoint before the decision.
+   - `ready_to_test`: write the observed baseline, then test hypotheses.
+   - `replay_in_progress`: wait or inspect the job; do not interpret partial output.
+   - `needs_fixture`: inspect the open requirement. Add a fixture only with explicit provenance and authority.
+   - `replay_failed`: report the failure; do not turn it into a decision explanation.
+   - `ready_to_report`: write the evidence-bounded report.
+3. Form at most three hypotheses. Each must change one prompt/context item, tool argument/result, or checkpoint state field and predict one observable effect.
+4. Run one hypothesis batch with `recorded-only` model policy, `pause-for-fixture` tool policy, and three repetitions. Never enable live models or tools unless the user explicitly asks and the environment authorizes it.
+5. Resolve only the fixture requirements necessary for the selected hypotheses. Never describe an analyst, AI, or simulator fixture as observed or live output.
+6. Run `isplay investigate <runId> --replay <replayId>` for each candidate replay used in the conclusion.
+7. Report observed baseline facts separately from replay-backed effects. Include IDs, first divergence, comparability, fixture provenance, validity labels, residual uncertainty, and the smallest useful next test.
 
-Load only the references needed for the current task. If the user asks for a full investigation, load all references except `recipes.md` only when you need exact command or JSON shapes.
+## Evidence Rules
 
-## Default Workflow
+- Cite IDs and hashes from the bundle; do not reconstruct missing prompt or tool content.
+- Prefer the earliest checkpoint before the suspected decision.
+- Use `expectedBaseHash` when changing captured context.
+- Reject broad prompt rewrites and multi-variable interventions as first tests.
+- Treat a single trial, fixture-dependent result, nondeterministic result, or non-comparable trace as inconclusive.
+- Phrase replay findings as “under this intervention” or “under this fixture,” never as causal certainty.
 
-1. Establish scope:
-   - Identify `ISPLAY_API_URL`, `projectId`, and one or more `runId`s.
-   - If a required identifier is missing and cannot be inferred from the workspace or latest artifacts, ask one concise question.
-   - Prefer JSON CLI/API outputs over prose logs.
+## References
 
-2. Discover the run:
-   - Call `isplay discover run <runId>` or `GET /v1/runs/:id/catalog`.
-   - Fetch context inventory for the run or relevant model call.
-   - List checkpoints, model calls, tools, tool schemas, tool arguments, tool outputs, memory/retrieval items, state fields, and existing fixture coverage.
-
-3. Build an evidence map:
-   - Separate observed facts from inferred explanations.
-   - Note first-order decision points: prompts/messages, model settings, retrieved chunks, memory, tool availability, tool descriptions, tool arguments, tool outputs, checkpoints, final output.
-   - Identify side-effecting tools and avoid live execution unless the user explicitly asks and policy allows it.
-
-4. Generate hypotheses:
-   - Convert possible causes into testable intervention statements.
-   - Prefer narrow hypotheses with one primary intervention.
-   - Include expected effect, metric, direction, validity gates, and fixture plan.
-
-5. Run experiments:
-   - Use one batch call when testing many ideas.
-   - Use repeated trials when nondeterminism or fixture sensitivity matters.
-   - Use `recorded-only` model policy and `pause-for-fixture` tool policy by default.
-   - Never claim live tool/model evidence if replay used analyst, AI, or simulator fixtures.
-
-6. Resolve requirements:
-   - Inspect open fixture requirements.
-   - Ask the user for real outputs only when needed; otherwise create clearly labeled analyst fixtures if the task allows simulation.
-   - Prefer branch-scoped fixtures for repeated trials with the same branch and args matcher.
-
-7. Analyze results:
-   - Read experiment results, trial matrix, statistics, effects, diffs, and replay attempts.
-   - Rank effects by effect size, comparability, fixture dependency, and repeated-trial support.
-   - Treat low-N, non-comparable, nondeterministic, and fixture-sensitive results as bounded evidence.
-
-8. Report:
-   - Use `references/report-template.md`.
-   - Include what was observed, what changed under intervention, what remains uncertain, and the next experiment that would reduce uncertainty fastest.
-
-## Guardrails
-
-- Do not present isplay output as proof of causality.
-- Do not run live models or tools unless the policy is explicit and the user requested it.
-- Do not mutate prompts, tool outputs, or state without target refs and expected base hashes when available.
-- Do not hide fixture dependence. Label it in every conclusion.
-- If context inventory is sparse, say exactly what evidence is missing and avoid overfitting to final outputs.
+- Read `references/recipes.md` before creating experiments or fixtures; it contains exact JSON and commands.
+- Read `references/trace-reading.md` when interpreting context, first divergence, comparability, or fixture provenance.
+- Read `references/hypothesis-playbook.md` when hypotheses are not obvious from the baseline.
+- Read `references/report-template.md` immediately before writing the final report.
+- Read `references/platform-map.md` only when an API/CLI field or object is unclear.
+- Read `references/tutorial.md` for a complete worked sequence.

@@ -1,20 +1,28 @@
-# Recipes
+# Exact Recipes
 
-## Discover A Run
+## Open An Investigation
 
 ```bash
 export ISPLAY_API_URL=http://127.0.0.1:7373
-isplay discover run <runId>
+export ISPLAY_PROJECT_ID=project_...
+isplay investigate <runId>
+```
+
+With replay evidence:
+
+```bash
+isplay investigate <runId> --replay <replayId>
 ```
 
 API:
 
 ```bash
-curl "$ISPLAY_API_URL/v1/runs/<runId>/context-inventory"
-curl "$ISPLAY_API_URL/v1/runs/<runId>/catalog"
+curl "$ISPLAY_API_URL/v1/runs/<runId>/investigation?replayId=<replayId>"
 ```
 
-## One-Call Hypothesis Batch
+If the server uses `ISPLAY_API_KEY`, add `-H "authorization: Bearer $ISPLAY_API_KEY"`.
+
+## Run One Hypothesis Batch
 
 ```json
 {
@@ -23,16 +31,13 @@ curl "$ISPLAY_API_URL/v1/runs/<runId>/catalog"
   "checkpointSelector": { "kind": "first" },
   "hypotheses": [
     {
-      "statement": "Removing the duplicate receipt signal should reduce escalation behavior.",
+      "statement": "Changing this one tool argument should change the downstream tool trace.",
       "interventions": [
         {
           "kind": "tool_args_patch",
           "target": { "refId": "tool_...", "toolName": "risk-signals" },
-          "expectedBaseHash": "context_item_content_hash",
-          "patch": {
-            "toolName": "risk-signals",
-            "args": { "claimId": "CLM_2002", "claimedAmount": 900 }
-          }
+          "expectedBaseHash": "captured-content-hash",
+          "patch": { "toolName": "risk-signals", "args": { "claimId": "CLM_2002" } }
         }
       ],
       "expectedEffect": { "metric": "tool_argument_changed", "direction": "increase" }
@@ -55,57 +60,21 @@ curl "$ISPLAY_API_URL/v1/runs/<runId>/catalog"
 }
 ```
 
-Run with CLI:
-
 ```bash
 isplay experiments run experiment.json
 ```
 
-## Resolve Fixture Requirement
-
-List requirements:
+## Resolve One Fixture Requirement
 
 ```bash
 isplay requirements list <experimentId>
-```
-
-Create `fixture-output.json`, then submit it:
-
-```bash
 isplay fixtures add <replayId> \
   --project <projectId> \
   --tool <toolName> \
-  --file fixture-output.json
+  --args-hash <argsHash> \
+  --file fixture-output.json \
+  --provenance analyst_fixture
+isplay replay resume <replayId>
 ```
 
-For repeated trials, prefer a branch-scoped fixture through the API or SDK by setting metadata:
-
-```json
-{
-  "projectId": "project_...",
-  "replayId": "replay_...",
-  "branchId": "branch_...",
-  "toolName": "risk-signals",
-  "matcher": { "argsHash": "..." },
-  "output": { "riskScore": 0.18, "flags": [] },
-  "provenance": "analyst_fixture",
-  "author": "analyst",
-  "metadata": { "scope": "branch" }
-}
-```
-
-## Inspect Effects
-
-```bash
-isplay effects list <experimentId>
-isplay effects explain <effectId> --experiment <experimentId>
-isplay experiments results <experimentId>
-```
-
-## Context Search
-
-```bash
-curl -X POST "$ISPLAY_API_URL/v1/context/search" \
-  -H "content-type: application/json" \
-  -d '{"projectId":"project_...","runId":"run_...","kinds":["tool_argument"],"query":"risk","limit":20}'
-```
+Use `recorded` provenance for imported recorded output. Use `analyst_fixture` only for a human- or source-supplied deterministic value. Do not use `ai_fixture`, `simulator`, or live policies unless the investigation explicitly requires and labels them.

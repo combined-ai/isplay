@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyCapturePolicy } from "./redaction.js";
 import { toJsonValue } from "./json.js";
 import { stableHash } from "./ids.js";
-import { ContextItemSchema, CreateHypothesisBatchSchema, JsonValueSchema } from "./schemas.js";
+import { ContextItemSchema, CreateAnalysisRunSchema, CreateHypothesisBatchSchema, JsonValueSchema } from "./schemas.js";
 
 describe("@isplay/core", () => {
   it("serializes circular values safely", () => {
@@ -63,5 +63,10 @@ describe("@isplay/core", () => {
         metadata: {}
       })
     ).not.toThrow();
+  });
+
+  it("requires replay evidence before creating an analysis conclusion", () => {
+    expect(() => CreateAnalysisRunSchema.parse({ projectId: "project_1", baseRunId: "run_1" })).toThrow();
+    expect(() => CreateAnalysisRunSchema.parse({ projectId: "project_1", baseRunId: "run_1", replayId: "replay_1" })).not.toThrow();
   });
 });
